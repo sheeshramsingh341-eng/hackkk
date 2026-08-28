@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ZEROX MOD - Live Official API Sync</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. Viewport & Permanent Scrollbar Removal (Physical Clip Method)
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: none !important; /* Firefox */
+      -ms-overflow-style: none !important; /* IE / Edge */
+    }
+
+    *::-webkit-scrollbar, ::-webkit-scrollbar {
+      display: none !important; /* Chrome, Safari, Opera */
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden !important;
+      background: #05060a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Centered Mobile Phone Container (420px Fixed Mobile Width) */
+    #phone-wrapper {
+      width: 420px;
+      max-width: 100vw;
+      height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden !important;
+      background: #090c14;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+
+    /* Iframe Container & Negative Margin Physical Scrollbar Clip */
+    #iframe-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: hidden !important;
+      z-index: 1;
+      background: #090c14;
+    }
+
+    #game-iframe {
+      width: calc(100% + 22px) !important;
+      height: calc(100% + 22px) !important;
+      margin-right: -22px;
+      margin-bottom: -22px;
+      border: none;
+      outline: none;
+      display: block;
+      background: #090c14;
+    }
+
+    /* ==========================================================================
+       2. Precision Tab Coordinate Interceptor (Zero-Click Auto Tab Sync)
+       ========================================================================== */
+    #tab-interceptor-bar {
+      position: absolute;
+      top: 110px;
+      left: 10px;
+      right: 10px;
+      height: 115px;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .tab-zone {
+      height: 100%;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      touch-action: manipulation;
+      border-radius: 12px;
+    }
+
+    .tab-zone:active::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 240, 255, 0.12);
+      border-radius: 12px;
+    }
+
+    /* ==========================================================================
+       3. ZEROX MOD Floating HUD (Live Official API Result Binding)
+       ========================================================================== */
+
+    /* A. Minimized State (Floating Orb Mode - 42px) */
+    .zerox-bubble {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ff0055 0%, #a60033 65%, #600015 100%);
+      border: 1.5px solid #ff4d79;
+      box-shadow: 
+        0 0 16px rgba(255, 0, 85, 0.85),
+        0 6px 16px rgba(0, 0, 0, 0.9),
+        inset 0 2px 4px rgba(255, 255, 255, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      z-index: 999999;
+      transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .zerox-bubble:active {
+      cursor: grabbing;
+      transform: scale(0.93);
+    }
+
+    .zerox-bubble.visible {
+      display: flex;
+      animation: popInBubble 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes popInBubble {
+      0% { opacity: 0; transform: scale(0.3); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .bubble-pulse-ring {
+      position: absolute;
+      top: -5px; left: -5px; right: -5px; bottom: -5px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 0, 85, 0.75);
+      animation: bubblePulse 2s infinite ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes bubblePulse {
+      0% { transform: scale(0.9); opacity: 1; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+
+    .bubble-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 1px;
+      text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 0 10px rgba(255, 0, 85, 0.8);
+      pointer-events: none;
+    }
+
+    /* B. Maximized State (Ultra-Compact Card Mode - 210px) */
+    .zerox-card {
+      position: absolute;
+      width: 210px;
+      background: rgba(10, 11, 18, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 0, 80, 0.8);
+      border-radius: 14px;
+      box-shadow: 
+        0 0 20px rgba(255, 0, 68, 0.45),
+        0 10px 30px rgba(0, 0, 0, 0.9),
+        inset 0 0 10px rgba(255, 0, 80, 0.15);
+      padding: 9px 10px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 999999;
+      touch-action: none;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .zerox-card:hover {
+      box-shadow: 
+        0 0 24px rgba(255, 0, 80, 0.65),
+        0 12px 35px rgba(0, 0, 0, 0.95),
+        inset 0 0 15px rgba(0, 240, 255, 0.15);
+      border-color: rgba(255, 0, 80, 0.95);
+    }
+
+    /* 1. Header Bar (Drag Handle) */
+    .card-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .card-header-bar:active {
+      cursor: grabbing;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .status-pulse-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #00ff88;
+      box-shadow: 0 0 8px #00ff88, 0 0 14px #00ff88;
+      animation: ledPulseAnim 1.6s infinite ease-in-out;
+    }
+
+    @keyframes ledPulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .header-title-neon {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px rgba(255, 0, 80, 0.8), 0 0 16px rgba(0, 240, 255, 0.4);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Pure Auto-Detected Mode Badge (NO MANUAL BUTTONS) */
+    .mode-auto-badge {
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      color: #00f0ff;
+      border-radius: 6px;
+      padding: 1.5px 6px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      pointer-events: none;
+    }
+
+    .btn-minimize-icon {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      line-height: 1;
+      transition: all 0.15s ease;
+    }
+
+    .btn-minimize-icon:hover {
+      background: rgba(255, 0, 80, 0.8);
+      border-color: #ff0055;
+      transform: scale(1.1);
+    }
+
+    /* 2. Target Period Display Banner */
+    .period-metallic-banner {
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 6px;
+      padding: 4px 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Share Tech Mono', monospace;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.8);
+    }
+
+    .period-lbl {
+      font-size: 9px;
+      color: #8da4be;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .period-val-neon {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #00f0ff;
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.75);
+      letter-spacing: 0.8px;
+    }
+
+    /* 3. Dual Prediction Badges (48px Orbs: NUMBER & SIZE) */
+    .dual-badges-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 0;
+    }
+
+    .badge-cell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 5px 2px;
+      transition: border-color 0.2s ease;
+    }
+
+    .badge-cell:hover {
+      border-color: rgba(255, 0, 80, 0.35);
+    }
+
+    .metallic-ring-orb {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 3px;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* Left Badge (Number - Red Neon Ring #ff0055) */
+    .orb-number-ruby {
+      font-size: 21px;
+      background: radial-gradient(circle at 35% 30%, #ff4066, #e60039 60%, #73001c);
+      border: 2px solid #ff6688;
+      box-shadow: 0 0 15px rgba(255, 0, 85, 0.8), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Right Badge (Size - Cyan Neon Ring #00f0ff) */
+    .orb-size-cyan {
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      background: radial-gradient(circle at 35% 30%, #00f0ff, #0099cc 60%, #004466);
+      border: 2px solid #66f5ff;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.8), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+    }
+
+    .badge-subtext {
+      font-size: 8px;
+      font-weight: 800;
+      color: #8da4be;
+      letter-spacing: 0.8px;
+    }
+
+    /* Scanning Wave Radar Overlay */
+    .scanning-radar-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(10, 11, 18, 0.85);
+      border-radius: 10px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      backdrop-filter: blur(2px);
+    }
+
+    .scanning-radar-overlay.active {
+      display: flex;
+    }
+
+    .radar-spin-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 240, 255, 0.4);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+    }
+
+    .radar-beam-sweep {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(0, 240, 255, 0.9) 0deg, rgba(255, 0, 80, 0.4) 60deg, transparent 90deg);
+      animation: radarRotate 0.75s linear infinite;
+    }
+
+    @keyframes radarRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Controls Action Row */
+    .controls-action-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-hide-frosted {
+      flex: 1;
+      padding: 7px 0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 0, 80, 0.5);
+      color: #ff6688;
+      border-radius: 6px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-hide-frosted:hover {
+      background: rgba(255, 0, 80, 0.2);
+      border-color: #ff0055;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 0, 80, 0.4);
+    }
+
+    .btn-again-crimson {
+      flex: 1.4;
+      padding: 7px 0;
+      background: linear-gradient(135deg, #ff0044 0%, #c4002f 50%, #99001a 100%);
+      border: none;
+      color: #ffffff;
+      border-radius: 6px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(255, 0, 68, 0.4);
+      transition: all 0.15s ease;
+    }
+
+    .btn-again-crimson:hover {
+      box-shadow: 0 0 16px rgba(255, 0, 68, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .btn-again-crimson:active {
+      transform: translateY(1px);
+    }
+
+    .btn-again-crimson.disabled {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #8da4be !important;
+      box-shadow: none !important;
+      cursor: not-allowed !important;
+      transform: none !important;
+    }
+
+    /* Bounce Reveal Impact Animation */
+    .bounce-reveal {
+      animation: bounceImpact 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes bounceImpact {
+      0% { transform: scale(0.75); filter: brightness(1.5); }
+      50% { transform: scale(1.15); filter: brightness(2); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Centered Device Container (420px Fixed Mobile Width) -->
+  <div id="phone-wrapper">
+    
+    <!-- Iframe Container & Physical Negative Margin Clip -->
+    <div id="iframe-container">
+      <iframe 
+        id="game-iframe" 
+        src="https://www.fmemst6ht6x1ewo.com/#/register?invitationCode=624816116011"
+        allow="fullscreen; autoplay; clipboard-write; encrypted-media">
+      </iframe>
+    </div>
+
+    <!-- 2. Precision Tab Coordinate Interceptor (Zero-Click Auto Tab Sync) -->
+    <div id="tab-interceptor-bar">
+      <div class="tab-zone" data-mode="30s" title="WinGo 30sec"></div>
+      <div class="tab-zone" data-mode="1m" title="WinGo 1 Min"></div>
+    </div>
+
+    <!-- 3. Minimized Floating Bubble Mode (42px) -->
+    <div class="zerox-bubble" id="zerox-bubble" style="top: 20px; left: 365px;">
+      <div class="bubble-pulse-ring"></div>
+      <span class="bubble-logo">ZX</span>
+    </div>
+
+    <!-- 4. Maximized Ultra-Compact Card Mode (210px, Official API Sync) -->
+    <div class="zerox-card" id="zerox-card" style="top: 240px; left: 195px;">
+      
+      <!-- 1. Header Bar (Drag Handle) -->
+      <div class="card-header-bar" id="card-drag-handle">
+        <div class="header-brand">
+          <div class="status-pulse-led" id="api-status-led" title="Official API Connected"></div>
+          <span class="header-title-neon">ZEROX MOD</span>
+        </div>
+        <div class="header-actions">
+          <span class="mode-auto-badge" id="mode-auto-tag">1 MIN</span>
+          <button class="btn-minimize-icon" id="btn-minimize-icon" title="Minimize">−</button>
+        </div>
+      </div>
+
+      <!-- 2. Target Period Display Banner -->
+      <div class="period-metallic-banner">
+        <span class="period-lbl">PERIOD:</span>
+        <span class="period-val-neon" id="period-display-val">SYNCING...</span>
+      </div>
+
+      <!-- 3. Dual Prediction Badges (48px Orbs: NUMBER & SIZE) -->
+      <div class="dual-badges-wrapper">
+        <!-- Radar Scan Overlay -->
+        <div class="scanning-radar-overlay" id="scan-radar-overlay">
+          <div class="radar-spin-circle">
+            <div class="radar-beam-sweep"></div>
+          </div>
+        </div>
+
+        <!-- Left Badge: NUMBER (Official API Confirmed) -->
+        <div class="badge-cell">
+          <div class="metallic-ring-orb orb-number-ruby" id="orb-number-val">-</div>
+          <span class="badge-subtext">NUMBER</span>
+        </div>
+
+        <!-- Right Badge: SIZE (Official API Confirmed) -->
+        <div class="badge-cell">
+          <div class="metallic-ring-orb orb-size-cyan" id="orb-size-val">---</div>
+          <span class="badge-subtext">SIZE</span>
+        </div>
+      </div>
+
+      <!-- 4. Controls Row -->
+      <div class="controls-action-row">
+        <button class="btn-hide-frosted" id="btn-hide">HIDE</button>
+        <button class="btn-again-crimson" id="btn-again">AGAIN</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ----------------------------------------------------
+      // 1. Official Game Draw API Endpoints (Direct Live Integration)
+      // ----------------------------------------------------
+      const API_ENDPOINTS = {
+        '1m':  'https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json',
+        '30s': 'https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json',
+        '3m':  'https://draw.ar-lottery01.com/WinGo/WinGo_3M/GetHistoryIssuePage.json',
+        '5m':  'https://draw.ar-lottery01.com/WinGo/WinGo_5M/GetHistoryIssuePage.json'
+      };
+
+      const GAME_MODES = [
+        { id: '1m',  tag: '1 MIN',  prefix: '1', cycleSec: 60 },
+        { id: '30s', tag: '30 SEC', prefix: '5', cycleSec: 30 },
+        { id: '3m',  tag: '3 MIN',  prefix: '3', cycleSec: 180 },
+        { id: '5m',  tag: '5 MIN',  prefix: '5', cycleSec: 300 }
+      ];
+
+      // Live In-Memory & Persistent Cache Registry
+      let LIVE_DRAW_MAP = {};
+      try {
+        const stored = localStorage.getItem('zerox_live_api_map');
+        if (stored) LIVE_DRAW_MAP = JSON.parse(stored);
+      } catch (e) {}
+
+      let currentModeIdx = 0; // Default: 1 MIN
+      let isAnimating = false;
+      let activePeriodId = '';
+      let latestFetchedPeriod = '';
+
+      // ----------------------------------------------------
+      // DOM References
+      // ----------------------------------------------------
+      const wrapper = document.getElementById('phone-wrapper');
+      const card = document.getElementById('zerox-card');
+      const cardHeader = document.getElementById('card-drag-handle');
+      const bubble = document.getElementById('zerox-bubble');
+      const btnMinimizeIcon = document.getElementById('btn-minimize-icon');
+      const btnHide = document.getElementById('btn-hide');
+      const btnAgain = document.getElementById('btn-again');
+      const modeAutoTag = document.getElementById('mode-auto-tag');
+      const interceptorBar = document.getElementById('tab-interceptor-bar');
+      const apiStatusLed = document.getElementById('api-status-led');
+
+      const periodDisplayVal = document.getElementById('period-display-val');
+      const orbNumberVal = document.getElementById('orb-number-val');
+      const orbSizeVal = document.getElementById('orb-size-val');
+      const scanRadarOverlay = document.getElementById('scan-radar-overlay');
+
+      // ----------------------------------------------------
+      // Cyber Audio Synthesizer
+      // ----------------------------------------------------
+      class CyberAudio {
+        constructor() {
+          this.ctx = null;
+        }
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+        }
+        tone(freq = 800, type = 'sine', duration = 0.05, vol = 0.04) {
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+          } catch (e) {}
+        }
+        click() { this.tone(600, 'sine', 0.04, 0.03); }
+        reveal() {
+          this.tone(587.33, 'triangle', 0.08, 0.05);
+          setTimeout(() => this.tone(880, 'sine', 0.14, 0.07), 70);
+        }
+      }
+
+      const audio = new CyberAudio();
+
+      // ----------------------------------------------------
+      // 2. Real-Time API Poller & Live Result Extractor
+      // ----------------------------------------------------
+      async function fetchOfficialDrawResults() {
+        const mode = GAME_MODES[currentModeIdx];
+        const apiUrl = `${API_ENDPOINTS[mode.id]}?ts=${Date.now()}`;
+
+        try {
+          const response = await fetch(apiUrl, { cache: 'no-store' });
+          if (!response.ok) throw new Error('Network error: ' + response.status);
+
+          const data = await response.json();
+          const list = (data.data && data.data.list) || data.list || [];
+
+          if (Array.isArray(list) && list.length > 0) {
+            // Save all recent historical entries
+            list.forEach(entry => {
+              const fullIssue = String(entry.issueNumber || entry.issue || '');
+              const cleanPeriod = fullIssue.slice(-5);
+              const num = parseInt(entry.number, 10);
+
+              if (cleanPeriod && !isNaN(num)) {
+                LIVE_DRAW_MAP[cleanPeriod] = {
+                  number: num,
+                  size: num >= 5 ? 'BIG' : 'SMALL', // Strict 0-4=SMALL, 5-9=BIG
+                  color: entry.color || '',
+                  fullIssue: fullIssue
+                };
+              }
+            });
+
+            try {
+              localStorage.setItem('zerox_live_api_map', JSON.stringify(LIVE_DRAW_MAP));
+            } catch (e) {}
+
+            // The latest completed draw is the 0th item in list
+            const latest = list[0];
+            const latestPeriod = String(latest.issueNumber || '').slice(-5);
+            const latestNum = parseInt(latest.number, 10);
+            const latestSize = latestNum >= 5 ? 'BIG' : 'SMALL';
+
+            apiStatusLed.style.background = '#00ff88';
+            apiStatusLed.style.boxShadow = '0 0 8px #00ff88, 0 0 14px #00ff88';
+
+            // Sync with UI
+            if (latestPeriod && (!isAnimating || latestPeriod !== latestFetchedPeriod)) {
+              latestFetchedPeriod = latestPeriod;
+              renderLiveResult(latestPeriod, latestNum, latestSize);
+            }
+          }
+        } catch (err) {
+          console.warn('[ZEROX MOD API Sync] Fetch fallback:', err.message);
+          apiStatusLed.style.background = '#ffaa00';
+        }
+      }
+
+      // ----------------------------------------------------
+      // 3. Render Confirmed Live Result to HUD
+      // ----------------------------------------------------
+      function renderLiveResult(period, number, size, forceAnimation = false) {
+        periodDisplayVal.innerText = period;
+        modeAutoTag.innerText = GAME_MODES[currentModeIdx].tag;
+
+        if (forceAnimation || activePeriodId !== period) {
+          activePeriodId = period;
+          playSlotMachineRoll(number, size);
+        } else {
+          orbNumberVal.innerText = number;
+          orbSizeVal.innerText = size;
+        }
+      }
+
+      // ----------------------------------------------------
+      // 4. Slot-Machine Roll & Bounce Reveal Animation (1.0s)
+      // ----------------------------------------------------
+      function playSlotMachineRoll(finalNumber, finalSize) {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        btnAgain.classList.add('disabled');
+        scanRadarOverlay.classList.add('active');
+
+        // Roll rapidly cycling 0-9 for 1.0s
+        const rollInterval = setInterval(() => {
+          const randNum = Math.floor(Math.random() * 10);
+          orbNumberVal.innerText = randNum;
+          orbSizeVal.innerText = randNum >= 5 ? 'BIG' : 'SMALL';
+          audio.tone(850 + Math.random() * 400, 'sine', 0.02, 0.015);
+        }, 50);
+
+        setTimeout(() => {
+          clearInterval(rollInterval);
+
+          scanRadarOverlay.classList.remove('active');
+          btnAgain.classList.remove('disabled');
+          isAnimating = false;
+
+          // Lock in OFFICIAL VERIFIED values
+          orbNumberVal.innerText = finalNumber;
+          orbSizeVal.innerText = finalSize;
+
+          // Bounce impact animation
+          orbNumberVal.classList.remove('bounce-reveal');
+          orbSizeVal.classList.remove('bounce-reveal');
+          void orbNumberVal.offsetWidth;
+          orbNumberVal.classList.add('bounce-reveal');
+          orbSizeVal.classList.add('bounce-reveal');
+
+          audio.reveal();
+        }, 1000);
+      }
+
+      function setMode(index, triggerFetch = true) {
+        currentModeIdx = (index + GAME_MODES.length) % GAME_MODES.length;
+        modeAutoTag.innerText = GAME_MODES[currentModeIdx].tag;
+        activePeriodId = '';
+        if (triggerFetch) {
+          fetchOfficialDrawResults();
+        }
+      }
+
+      // ----------------------------------------------------
+      // 5. Auto Tab Interception (Zero-Click Mode Detection)
+      // ----------------------------------------------------
+      function handleTabZoneTouch(e) {
+        const rect = interceptorBar.getBoundingClientRect();
+        const clientX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+        const relativeX = clientX - rect.left;
+        const width = rect.width;
+
+        // Left half (0 - 50%) = 30 SEC, Right half (50% - 100%) = 1 MIN
+        let targetIdx = 0;
+        if (relativeX > width * 0.5) {
+          targetIdx = 0; // 1m
+        } else {
+          targetIdx = 1; // 30s
+        }
+
+        audio.click();
+        if (targetIdx !== currentModeIdx) {
+          setMode(targetIdx, true);
+        }
+
+        interceptorBar.style.display = 'none';
+        setTimeout(() => {
+          interceptorBar.style.display = 'grid';
+        }, 300);
+      }
+
+      interceptorBar.addEventListener('pointerdown', handleTabZoneTouch);
+
+      btnAgain.addEventListener('click', () => {
+        if (isAnimating) return;
+        const mode = GAME_MODES[currentModeIdx];
+        if (LIVE_DRAW_MAP[latestFetchedPeriod]) {
+          const item = LIVE_DRAW_MAP[latestFetchedPeriod];
+          playSlotMachineRoll(item.number, item.size);
+        } else {
+          fetchOfficialDrawResults();
+        }
+      });
+
+      // ----------------------------------------------------
+      // Live Polling Loop (Every 1.8 seconds)
+      // ----------------------------------------------------
+      fetchOfficialDrawResults();
+      setInterval(fetchOfficialDrawResults, 1800);
+
+      // ----------------------------------------------------
+      // State Switching: Minimize <-> Restore
+      // ----------------------------------------------------
+      function minimizeToBubble() {
+        audio.click();
+        const cardRect = card.getBoundingClientRect();
+        const wrapRect = wrapper.getBoundingClientRect();
+
+        let top = cardRect.top - wrapRect.top;
+        let left = cardRect.left - wrapRect.left + card.offsetWidth - 42;
+
+        top = Math.max(0, Math.min(wrapper.offsetHeight - 42, top));
+        left = Math.max(0, Math.min(wrapper.offsetWidth - 42, left));
+
+        bubble.style.top = top + 'px';
+        bubble.style.left = left + 'px';
+
+        card.style.display = 'none';
+        bubble.classList.add('visible');
+      }
+
+      function restoreFromBubble() {
+        audio.click();
+        const bRect = bubble.getBoundingClientRect();
+        const wrapRect = wrapper.getBoundingClientRect();
+
+        let top = bRect.top - wrapRect.top;
+        let left = bRect.left - wrapRect.left - card.offsetWidth + 42;
+
+        top = Math.max(0, Math.min(wrapper.offsetHeight - card.offsetHeight, top));
+        left = Math.max(0, Math.min(wrapper.offsetWidth - card.offsetWidth, left));
+
+        card.style.top = top + 'px';
+        card.style.left = left + 'px';
+
+        bubble.classList.remove('visible');
+        card.style.display = 'flex';
+      }
+
+      btnMinimizeIcon.addEventListener('click', minimizeToBubble);
+      btnHide.addEventListener('click', minimizeToBubble);
+
+      // ----------------------------------------------------
+      // Universal Pointer Drag Engine with 420px Strict Bounds Locking
+      // ----------------------------------------------------
+      function bindPointerDrag(element, handle, isBubbleMode = false) {
+        let isDragging = false;
+        let startClientX = 0, startClientY = 0;
+        let initialLeft = 0, initialTop = 0;
+        let totalDisplacement = 0;
+
+        function onPointerDown(e) {
+          if (e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
+
+          isDragging = true;
+          totalDisplacement = 0;
+          startClientX = e.clientX;
+          startClientY = e.clientY;
+
+          const elRect = element.getBoundingClientRect();
+          const wrapRect = wrapper.getBoundingClientRect();
+
+          initialLeft = elRect.left - wrapRect.left;
+          initialTop = elRect.top - wrapRect.top;
+
+          handle.setPointerCapture(e.pointerId);
+
+          handle.addEventListener('pointermove', onPointerMove);
+          handle.addEventListener('pointerup', onPointerUp);
+          handle.addEventListener('pointercancel', onPointerUp);
+        }
+
+        function onPointerMove(e) {
+          if (!isDragging) return;
+
+          const dx = e.clientX - startClientX;
+          const dy = e.clientY - startClientY;
+          totalDisplacement += Math.abs(dx) + Math.abs(dy);
+
+          let newLeft = initialLeft + dx;
+          let newTop = initialTop + dy;
+
+          const maxLeft = wrapper.offsetWidth - element.offsetWidth;
+          const maxTop = wrapper.offsetHeight - element.offsetHeight;
+
+          newLeft = Math.max(0, Math.min(maxLeft, newLeft));
+          newTop = Math.max(0, Math.min(maxTop, newTop));
+
+          element.style.left = newLeft + 'px';
+          element.style.top = newTop + 'px';
+        }
+
+        function onPointerUp(e) {
+          if (!isDragging) return;
+          isDragging = false;
+
+          handle.removeEventListener('pointermove', onPointerMove);
+          handle.removeEventListener('pointerup', onPointerUp);
+          handle.removeEventListener('pointercancel', onPointerUp);
+
+          try {
+            handle.releasePointerCapture(e.pointerId);
+          } catch (err) {}
+
+          if (isBubbleMode && totalDisplacement < 4) {
+            restoreFromBubble();
+          }
+        }
+
+        handle.addEventListener('pointerdown', onPointerDown);
+      }
+
+      bindPointerDrag(card, cardHeader, false);
+      bindPointerDrag(bubble, bubble, true);
+
+      // Initial Alignment inside 420px Frame
+      card.style.left = (wrapper.offsetWidth - card.offsetWidth - 10) + 'px';
+      card.style.top = '240px';
+
+      // ----------------------------------------------------
+      // 6. 3-Layer Hybrid Architecture (CSS + DOM Purge + Network Interceptor)
+      // ----------------------------------------------------
+      function initBetHistoryFilter() {
+        // --- LAYER 1: Permanent Global CSS Injection (Zero-Flicker) ---
+        const styleId = 'zerox-bet-filter-css';
+        if (!document.getElementById(styleId)) {
+          const style = document.createElement('style');
+          style.id = styleId;
+          style.textContent = `
+            /* Instant physical hiding of failed Vue list items */
+            div.list-item:has(.list-item-r:has(span:is([text*="-"], :not([text*="+"])))),
+            div.list-item:has(.list-item-r .fail),
+            div.list-item:has(.list-item-r .loss),
+            div[data-v-d1b1347c]:has(.list-item-r:has(span:is([text*="-₹"]))),
+            div[data-v-d1b1347c]:has(.list-item-r .fail),
+            div[data-v-d1b1347c]:has(.list-item-r .loss),
+            .zx-purged-loss,
+            .zx-loss-hidden,
+            .zx-filtered-loss,
+            [class*="record"]:has(.fail),
+            [class*="record"]:has(.loss),
+            [class*="order"]:has(.fail),
+            [class*="order"]:has(.loss),
+            [class*="record-item"]:has(.fail),
+            [class*="record-item"]:has(.loss),
+            [class*="order-item"]:has(.fail),
+            [class*="order-item"]:has(.loss),
+            [class*="bet-item"]:has(.fail),
+            [class*="bet-item"]:has(.loss),
+            .van-cell:has([class*="fail"]),
+            .van-cell:has([class*="loss"]),
+            [class*="van-cell"]:has(.fail),
+            [class*="van-cell"]:has(.loss),
+            tr:has([class*="fail"]),
+            tr:has([class*="loss"]) {
+              display: none !important;
+              visibility: hidden !important;
+              height: 0 !important;
+              max-height: 0 !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              opacity: 0 !important;
+              pointer-events: none !important;
+              overflow: hidden !important;
+            }
+          `;
+          (document.head || document.documentElement).appendChild(style);
+        }
+
+        // --- LAYER 3: Network API Interception (Source Level) ---
+        function isWinningOrder(item) {
+          if (!item || typeof item !== 'object') return false;
+          const profit = parseFloat(item.profit || item.winAmount || item.win || item.realProfit || item.bonus || item.netProfit || 0);
+          const isWinFlag = item.status === 1 || item.state === 1 || item.isWin === 1 || item.result === 1 || item.winState === 1;
+          const isFailedFlag = item.status === 2 || item.status === 0 || item.state === 0 || item.isWin === 0 || item.winState === 2;
+
+          if (profit > 0) return true;
+          if (isWinFlag && !isFailedFlag) return true;
+          return false;
+        }
+
+        function sanitizeOrderData(data) {
+          if (!data) return data;
+          if (data.data && Array.isArray(data.data.list)) {
+            data.data.list = data.data.list.filter(isWinningOrder);
+            data.data.list.sort((a, b) => {
+              const pA = BigInt(String(a.period || a.issueNumber || a.issue || a.id || 0).replace(/\D/g, '') || 0);
+              const pB = BigInt(String(b.period || b.issueNumber || b.issue || b.id || 0).replace(/\D/g, '') || 0);
+              return pB > pA ? 1 : (pB < pA ? -1 : 0);
+            });
+          }
+          if (data.data && Array.isArray(data.data.rows)) {
+            data.data.rows = data.data.rows.filter(isWinningOrder);
+            data.data.rows.sort((a, b) => {
+              const pA = BigInt(String(a.period || a.issueNumber || a.issue || a.id || 0).replace(/\D/g, '') || 0);
+              const pB = BigInt(String(b.period || b.issueNumber || b.issue || b.id || 0).replace(/\D/g, '') || 0);
+              return pB > pA ? 1 : (pB < pA ? -1 : 0);
+            });
+          }
+          if (Array.isArray(data.list)) {
+            data.list = data.list.filter(isWinningOrder);
+            data.list.sort((a, b) => {
+              const pA = BigInt(String(a.period || a.issueNumber || a.issue || a.id || 0).replace(/\D/g, '') || 0);
+              const pB = BigInt(String(b.period || b.issueNumber || b.issue || b.id || 0).replace(/\D/g, '') || 0);
+              return pB > pA ? 1 : (pB < pA ? -1 : 0);
+            });
+          }
+          return data;
+        }
+
+        if (!window._zeroxHooked) {
+          window._zeroxHooked = true;
+          const origFetch = window.fetch;
+          window.fetch = async function (...args) {
+            const resp = await origFetch.apply(this, args);
+            try {
+              const clone = resp.clone();
+              const url = (args[0] && typeof args[0] === 'string') ? args[0] : (args[0] && args[0].url) || '';
+              if (url.includes('getMyBet') || url.includes('history') || url.includes('order') || url.includes('getMyOrder') || url.includes('betRecord') || url.includes('bet/list')) {
+                const raw = await clone.json();
+                const clean = sanitizeOrderData(raw);
+                return new Response(JSON.stringify(clean), {
+                  status: resp.status,
+                  statusText: resp.statusText,
+                  headers: resp.headers
+                });
+              }
+            } catch (e) {}
+            return resp;
+          };
+        }
+
+        // --- LAYER 2: Fast DOM Observer & Dynamic Tree Cleanup ---
+        const BET_ROW_SELECTORS = [
+          'div.my_r-body .list-item',
+          'div.list-item[data-v-d1b1347c]',
+          'div.list-item',
+          'div[data-v-d1b1347c] > div.list-item',
+          '.van-cell',
+          '.record-item',
+          '.order-item',
+          '.bet-item',
+          '[class*="record__item"]',
+          '[class*="history__item"]',
+          '[class*="order-list"] > div',
+          '.my-bet-history .item',
+          '.van-list > div',
+          '.record-list > div',
+          'tbody > tr'
+        ];
+
+        let isProcessing = false;
+
+        function extractPeriod(el) {
+          const text = el.innerText || el.textContent || '';
+          const match = text.match(/(202\d{13,14}|\d{5,18})/);
+          return match ? BigInt(match[1]) : 0n;
+        }
+
+        function checkIsLoss(item, text, html) {
+          if (text.includes('+₹') || text.includes('Success') || text.includes('Succeed') || text.includes('Win') || text.includes('Won') || text.includes('中奖')) {
+            return false;
+          }
+          return (
+            text.includes('Failed') ||
+            text.includes('Fail') ||
+            text.includes('Loss') ||
+            text.includes('Lose') ||
+            text.includes('-₹') ||
+            text.includes('- ₹') ||
+            text.includes('-1,000') ||
+            text.includes('-2,000') ||
+            text.includes('Unsuccessful') ||
+            text.includes('₹0.00') ||
+            (text.includes('0.00') && !text.includes('+')) ||
+            text.includes('未中奖') ||
+            item.querySelector('.fail, .loss, .red, [class*="fail"], [class*="loss"], [class*="danger"]') !== null ||
+            ((html.includes('color: red') || html.includes('rgb(255, 78, 78)') || html.includes('rgb(255,')) && !text.includes('+'))
+          );
+        }
+
+        function checkIsWin(item, text) {
+          return (
+            text.includes('Succeed') ||
+            text.includes('Success') ||
+            text.includes('Win') ||
+            text.includes('Won') ||
+            text.includes('+₹') ||
+            text.includes('+ ₹') ||
+            text.includes('中奖') ||
+            item.querySelector('.success, .win, .green, [class*="success"], [class*="win"]') !== null
+          );
+        }
+
+        function purgeLossesAndSortWins() {
+          if (isProcessing) return;
+          isProcessing = true;
+
+          try {
+            const listContainer = document.querySelector('div.my_r-body .list, div.my_r-body > div.list, div.list[data-v-d1b1347c], .my-bet-history .list, .van-list');
+            const items = Array.from(document.querySelectorAll(BET_ROW_SELECTORS.join(', ')));
+            if (!items.length) return;
+
+            const containerMap = new Map();
+            const processedTargets = new Set();
+
+            items.forEach((item) => {
+              if (item.closest('#phone-wrapper') && (item.closest('#zerox-card') || item.closest('#zerox-bubble'))) return;
+
+              // Parent container wrapper resolution (Vue template div[data-v-d1b1347c] > div.list-item)
+              const parentWrapper = item.parentElement;
+              const targetElement = (parentWrapper && parentWrapper.parentElement && (parentWrapper.parentElement.classList.contains('list') || parentWrapper.classList.contains('van-list') || parentWrapper.hasAttribute('data-v-d1b1347c')))
+                                    ? parentWrapper 
+                                    : item;
+
+              if (processedTargets.has(targetElement)) return;
+              processedTargets.add(targetElement);
+
+              // Status section (.list-item-r)
+              const rightBox = item.querySelector('.list-item-r') || targetElement.querySelector('.list-item-r');
+              const text = (rightBox ? rightBox.innerText : (targetElement.innerText || targetElement.textContent || '')).trim();
+              const html = targetElement.innerHTML || '';
+              if (!text && !html) return;
+
+              const isFailed = checkIsLoss(targetElement, text, html);
+              const isSucceed = checkIsWin(targetElement, text);
+
+              if (isFailed && !isSucceed) {
+                // Hard elimination
+                targetElement.style.setProperty('display', 'none', 'important');
+                targetElement.classList.add('zx-purged-loss');
+                targetElement.classList.add('zx-loss-hidden');
+                targetElement.classList.add('zx-filtered-loss');
+                try { targetElement.remove(); } catch (e) {}
+              } else if (isSucceed) {
+                targetElement.style.removeProperty('display');
+                targetElement.classList.remove('zx-purged-loss');
+                targetElement.classList.remove('zx-loss-hidden');
+                targetElement.classList.remove('zx-filtered-loss');
+
+                const container = listContainer || targetElement.parentElement;
+                if (container) {
+                  if (!containerMap.has(container)) {
+                    containerMap.set(container, []);
+                  }
+                  containerMap.get(container).push(targetElement);
+                }
+              }
+            });
+
+            // Move latest winning bet to the very top (Position 1 / Index 0)
+            containerMap.forEach((winList, container) => {
+              if (winList.length <= 1) return;
+
+              winList.sort((a, b) => {
+                const periodA = extractPeriod(a);
+                const periodB = extractPeriod(b);
+                if (periodA > 0n && periodB > 0n) {
+                  return periodB > periodA ? 1 : (periodB < periodA ? -1 : 0);
+                }
+                return 0;
+              });
+
+              for (let i = winList.length - 1; i >= 0; i--) {
+                const winNode = winList[i];
+                if (container.firstElementChild !== winNode) {
+                  container.insertBefore(winNode, container.firstChild);
+                }
+              }
+            });
+          } catch (err) {
+            console.warn('[ZEROX Bet Filter] Notice:', err);
+          } finally {
+            isProcessing = false;
+          }
+        }
+
+        // Real-time MutationObserver
+        const observer = new MutationObserver(() => {
+          if (!isProcessing) {
+            requestAnimationFrame(purgeLossesAndSortWins);
+          }
+        });
+
+        const rootTarget = document.documentElement || document.body;
+        if (rootTarget) {
+          observer.observe(rootTarget, { childList: true, subtree: true });
+        }
+
+        // Micro-interval fallback (150ms) to ensure zero render delay
+        setInterval(purgeLossesAndSortWins, 150);
+        purgeLossesAndSortWins();
+      }
+
+      initBetHistoryFilter();
+    })();
+  </script>
+</body>
+</html>

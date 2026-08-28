@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "ZEROX MOD - Prediction Floating Overlay",
+  "version": "2.0.0",
+  "description": "Cyberpunk draggable AI prediction floating overlay for gaming and lottery web pages.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "*://*.fmemst6ht6x1ewo.com/*",
+    "*://*/*wingo*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ZEROX MOD Controller",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.fmemst6ht6x1ewo.com/*",
+        "*://*/*wingo*",
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ]
+}
